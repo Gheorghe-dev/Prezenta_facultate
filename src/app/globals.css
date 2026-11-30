@@ -1,0 +1,143 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: #FAF8F4;
+    --foreground: #0F1B2D;
+
+    --card: #FFFFFF;
+    --card-foreground: #0F1B2D;
+
+    --muted: #F2EEE6;
+    --muted-foreground: #5B6472;
+
+    --border: #E7E2D9;
+    --input: #DDD7CB;
+
+    --primary: #0F1B2D;
+    --primary-foreground: #FAF8F4;
+
+    --accent: #B08D57;
+    --accent-soft: #F3EADA;
+    --accent-foreground: #0F1B2D;
+
+    --ring: #B08D57;
+
+    --success: #1F7A5A;
+    --success-soft: #E4F2EC;
+    --success-foreground: #1F7A5A;
+
+    --danger: #B23A48;
+    --danger-soft: #F8E7E9;
+    --danger-foreground: #B23A48;
+
+    --warning: #B7791F;
+    --warning-soft: #FBF0DA;
+    --warning-foreground: #B7791F;
+
+    --info: #2F5D8C;
+    --info-soft: #E6EEF6;
+    --info-foreground: #2F5D8C;
+  }
+
+  .dark {
+    --background: #0B1220;
+    --foreground: #EDE9E0;
+
+    --card: #111A2B;
+    --card-foreground: #EDE9E0;
+
+    --muted: #16213A;
+    --muted-foreground: #9AA4B5;
+
+    --border: #22304A;
+    --input: #2A3957;
+
+    --primary: #EDE9E0;
+    --primary-foreground: #0B1220;
+
+    --accent: #C9A56B;
+    --accent-soft: #2A2315;
+    --accent-foreground: #EDE9E0;
+
+    --ring: #C9A56B;
+
+    --success: #2E9E75;
+    --success-soft: #142820;
+    --success-foreground: #34D399;
+
+    --danger: #D65161;
+    --danger-soft: #2B151A;
+    --danger-foreground: #F87171;
+
+    --warning: #D9942B;
+    --warning-soft: #2D2012;
+    --warning-foreground: #FBBF24;
+
+    --info: #4C85BF;
+    --info-soft: #142133;
+    --info-foreground: #60A5FA;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--foreground);
+  }
+
+  html {
+    @apply antialiased scroll-smooth;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  body {
+    @apply bg-background text-foreground min-h-screen font-sans;
+  }
+
+  /* Academic Tabular Numerics */
+  .tabular-nums,
+  table,
+  .metric-number,
+  .timer-display {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Focus ring: 2px gold + 2px offset on all interactive elements */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Reduced motion handling */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+}

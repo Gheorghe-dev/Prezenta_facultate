@@ -1,0 +1,33 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "windows", "darwin", "darwin-arm64", "debian-openssl-1.1.x", "debian-openssl-3.0.x", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AttendanceSheet {
+  id        String     @id @default(cuid())
+  title     String
+  token     String     @unique @default(cuid())
+  status    String     @default("open") // "open" | "closed"
+  createdAt DateTime   @default(now())
+  attendees Attendee[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Attendee {
+  id        String          @id @default(cuid())
+  sheetId   String
+  sheet     AttendanceSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  name      String
+  checked   Boolean         @default(false)
+  createdAt DateTime        @default(now())
+
+  @@index([sheetId])
+  @@index([createdAt])
+}

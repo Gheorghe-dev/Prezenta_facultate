@@ -1,0 +1,73 @@
+{
+  "name": "attendly",
+  "version": "1.1.3",
+  "description": "Simple QR attendance app with live Excel-style sheet and checkboxes.",
+  "license": "MIT",
+  "homepage": "https://github.com/Gheorghe-dev/Prezenta_facultate",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Gheorghe-dev/Prezenta_facultate.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Gheorghe-dev/Prezenta_facultate/issues"
+  },
+  "keywords": [
+    "attendance",
+    "qr-code",
+    "excel",
+    "checkboxes",
+    "nextjs",
+    "typescript",
+    "prisma",
+    "sqlite"
+  ],
+  "scripts": {
+    "postinstall": "prisma generate",
+    "dev": "next dev -H 0.0.0.0",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0",
+    "lint": "next lint",
+    "test": "jest --passWithNoTests",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:migrate": "prisma migrate dev",
+    "db:generate": "prisma generate",
+    "shortcuts": "node scripts/create-shortcuts.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "exceljs": "^4.4.0",
+    "jszip": "^3.10.2",
+    "lucide-react": "^1.60.0",
+    "next": "14.2.35",
+    "next-themes": "^0.4.6",
+    "prisma": "^5.22.0",
+    "qrcode": "^1.5.4",
+    "react": "^18",
+    "react-dom": "^18",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.0"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^20",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "eslint": "^8",
+    "eslint-config-next": "14.2.35",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
+    "postcss": "^8",
+    "tailwindcss": "^3.4.1",
+    "ts-jest": "^29.4.14",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  }
+}
