@@ -34,9 +34,27 @@ People scan the displayed QR code with any phone camera, type **only their name*
 
 ## 2. User Guide (Host & Attendees)
 
-### 2.1 Starting the Application
+### 2.1 Installing & Starting the Application
 
-1. Double-click **Attendly** (`C:\Users\Alex\Desktop\Attendly.lnk` or `Attendly.lnk` in the project folder), or run `Start-Attendly.bat`.
+**Repository**: [https://github.com/Gheorghe-dev/Prezenta_facultate](https://github.com/Gheorghe-dev/Prezenta_facultate)
+
+#### First-Time Installation from GitHub
+
+```bash
+git clone https://github.com/Gheorghe-dev/Prezenta_facultate.git
+cd Prezenta_facultate
+npm install
+cp .env.example .env
+cp prisma/template.db prisma/dev.db
+npx prisma generate
+npm run build
+```
+
+For public QR check-in from student phones, place `cloudflared` on your system `PATH` (for example via `winget install Cloudflare.cloudflared` on Windows or `brew install cloudflared` on macOS) or copy `cloudflared.exe` into `bin/cloudflared.exe`. See [TUTORIAL.md](TUTORIAL.md) for full step-by-step installation instructions.
+
+#### Starting the Application
+
+1. Double-click **Attendly** (`C:\Users\Alex\Desktop\Attendly.lnk` or `Attendly.lnk` in the project folder), or run `Start-Attendly.bat` (`npm run start:internet`).
 2. `Start-Attendly.bat` runs `node scripts\start-internet.js`, which:
    - Verifies `.env` and `prisma/dev.db` exist (initializing `dev.db` from `prisma/template.db` if missing).
    - Scans ports `3000..3025` for an existing Attendly instance (`service === "attendly"` on `/api/health`). If found, it opens that URL in the browser immediately; otherwise it selects the first port free on both `127.0.0.1` and `0.0.0.0` (for example, `3001` if port `3000` is occupied by another service).
@@ -172,16 +190,27 @@ Incoming Request
 
 ```text
 Attendly-main/
-├── .env                              # Active runtime environment (DATABASE_URL=file:./dev.db)
+├── .env                              # Active runtime environment (DATABASE_URL=file:./dev.db, gitignored)
 ├── .env.example                      # Minimal environment template
 ├── .eslintrc.json                    # ESLint config (next/core-web-vitals + typescript)
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── bug_report.md             # Bug report issue template
+│   │   └── feature_request.md        # Feature request issue template
+│   ├── pull_request_template.md      # Pull request checklist template
+│   └── workflows/
+│       └── ci.yml                    # GitHub Actions CI (lint, test, build)
 ├── .gitignore                        # Git ignore rules
-├── ATTENDLY_DOCUMENTATION.md         # Markdown documentation (this document)
+├── ATTENDLY_DOCUMENTATION.md         # Full technical & user Markdown documentation
 ├── ATTENDLY_DOCUMENTATION.pdf        # Styled PDF documentation
-├── Attendly.lnk                      # Local Windows shortcut -> Start-Attendly.bat
+├── Attendly.lnk                      # Local Windows shortcut -> Start-Attendly.bat (gitignored)
+├── CHANGELOG.md                      # Version release history
+├── CONTRIBUTING.md                   # Contribution guidelines & PR workflow
 ├── LICENSE                           # MIT License
-├── README.md                         # Concise quick-start readme
+├── README.md                         # Project overview & quick-start guide
+├── SECURITY.md                       # Security policy & threat-model summary
 ├── Start-Attendly.bat                # Windows batch entrypoint
+├── TUTORIAL.md                       # Step-by-step host, student & Windows setup tutorial
 ├── attendly.ico                      # Application icon for Windows shortcuts
 ├── jest.config.js                    # Jest configuration (next/jest, ts paths)
 ├── jest.setup.js                     # Jest setup (@testing-library/jest-dom)
@@ -193,7 +222,7 @@ Attendly-main/
 ├── tailwind.config.ts                # Academic palette, fonts, radii, shadows
 ├── tsconfig.json                     # TypeScript compiler options
 ├── bin/
-│   └── cloudflared.exe               # Cloudflare Tunnel binary (53.9 MB, v2026.10.3)
+│   └── cloudflared.exe               # Cloudflare Tunnel binary (gitignored; local or system PATH)
 ├── prisma/
 │   ├── schema.prisma                 # SQLite schema (AttendanceSheet, Attendee)
 │   ├── seed.ts                       # Creates default sheet if DB is empty
@@ -458,7 +487,7 @@ Key engineering details inside `AttendanceApp`:
    - Scans `3000..3025` for an active Attendly server (`checkAttendlyHealth` validates HTTP 200 JSON with `ok === true && service === 'attendly'`). This prevents collisions with unrelated local apps that also expose `/api/health` on port `3000`.
    - If not running, tests `testBind(p, '127.0.0.1')` and `testBind(p, '0.0.0.0')` (both are checked because Windows permits `0.0.0.0` binding even when `127.0.0.1` is occupied) and starts Next.js (`next start` if `.next/BUILD_ID` exists, else `next dev`) on that free port.
 4. **Cloudflare Tunnel Launch (`resolveCloudflaredBin`, `startCloudflareTunnel`)**:
-   - Validates `bin/cloudflared.exe` (size `> 1,000,000` bytes and `'MZ'` PE header on Windows so Git LFS stubs are never executed, with fallback copy from `%LOCALAPPDATA%\Programs\Attendly\resources\bin\cloudflared.exe`).
+   - Validates `bin/cloudflared.exe` (size `> 1,000,000` bytes and `'MZ'` PE header on Windows so Git LFS stubs are never executed, with fallback copy from `%LOCALAPPDATA%\Programs\Attendly\resources\bin\cloudflared.exe`, and fallback detection of `where cloudflared` / `which cloudflared` on system `PATH`).
    - Spawns `cloudflared tunnel --url http://127.0.0.1:<port> --no-autoupdate --protocol http2`, captures `https://*.trycloudflare.com`, writes `.tunnel_url`, and notifies the local Next.js server via `POST http://127.0.0.1:<port>/api/tunnel`.
 5. **Graceful Shutdown**: On `SIGINT` / `SIGTERM`, cleans tunnel files and kills only its own `tunnel` and `serverProc` child processes.
 
@@ -472,6 +501,17 @@ Generates `Attendly.lnk` on both the user's Windows Desktop (`WshShell.SpecialFo
 - **`tailwind.config.ts`**: Defines the warm paper/navy/gold/emerald color tokens mapped to CSS variables, `Fraunces` / `Inter` / `JetBrains Mono` font stacks, and border radii.
 - **`tsconfig.json`**: Strict TypeScript with `@/*` mapped to `./src/*`.
 - **`jest.config.js`**: Uses `next/jest` with `testEnvironment: 'node'`, `@/*` mapper, and `tests/**/*.test.ts`.
+
+### 9.4 GitHub Repository & CI Workflow (`.github/workflows/ci.yml`)
+
+- **Workflow trigger**: Runs automatically on every `push` and `pull_request` targeting `main` on `ubuntu-latest` with Node.js `20` and `DATABASE_URL=file:./template.db`.
+- **Pipeline steps**:
+  1. `npm ci` — installs locked dependencies from `package-lock.json`.
+  2. `npx prisma generate` — generates Prisma Client for Linux/CI without mutating tracked files.
+  3. `npm test` — executes the Jest suite (`tests/*.test.ts`).
+  4. `npm run lint` — checks TypeScript/React lint rules via ESLint.
+  5. `npm run build` — validates the full Next.js production build.
+- **Repository governance files**: `.github/ISSUE_TEMPLATE/{bug_report,feature_request}.md`, `.github/pull_request_template.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, and `TUTORIAL.md`.
 
 ---
 
@@ -511,7 +551,7 @@ Generates `Attendly.lnk` on both the user's Windows Desktop (`WshShell.SpecialFo
 
 ### 10.4 Troubleshooting
 
-- **QR codes show `Local Wi-Fi` instead of `Any Wi-Fi`**: Verify `bin/cloudflared.exe` is the full ~53.9 MB binary (not a small stub) and outbound HTTPS/HTTP2 to `trycloudflare.com` is permitted.
+- **QR codes show `Local Wi-Fi` instead of `Any Wi-Fi`**: Verify `cloudflared` is installed on your system `PATH` or `bin/cloudflared.exe` is the full ~53.9 MB binary (not a small stub), and outbound HTTPS/HTTP2 to `trycloudflare.com` is permitted.
 - **Wrong app opens on `http://localhost:3000`**: Use the `Attendly.lnk` shortcut or `Start-Attendly.bat` (`scripts/start-internet.js`), which verifies `/api/health` returns `service: "attendly"` and automatically picks `3001+` if port `3000` is used by another program.
 - **Database changes or reset**: Delete `prisma/dev.db` while the server is stopped; on next launch `Start-Attendly.bat` (or `ensureDatabaseSchema`) recreates a clean SQLite database automatically.
 - **Checkboxes in older Excel versions / Google Sheets / LibreOffice**: Column B stores standard boolean `TRUE` / `FALSE` values alongside Excel 365's `FeaturePropertyBag` checkbox metadata. In Excel 365 (Desktop & Web), Column B renders as clickable checkboxes; in older spreadsheet viewers that lack 2022 `FeaturePropertyBag` support, Column B cleanly displays `TRUE` / `FALSE`.
